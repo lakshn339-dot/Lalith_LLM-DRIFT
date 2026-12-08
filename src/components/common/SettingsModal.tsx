@@ -14,7 +14,7 @@ import {
   ExternalLink,
   Code,
 } from 'lucide-react';
-import { checkBackendHealth, API_BASE_URL } from '../../services/api';
+import { checkBackendHealth, getApiBaseUrl, setCustomApiBaseUrl } from '../../services/api';
 import { BackendStatus } from '../../types';
 
 interface SettingsModalProps {
@@ -36,13 +36,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
+  const [apiUrlInput, setApiUrlInput] = useState(() => getApiBaseUrl());
 
   if (!isOpen) return null;
 
   const handleTestPing = async () => {
+    setCustomApiBaseUrl(apiUrlInput);
     setTesting(true);
     setTestResult(null);
-    const status = await checkBackendHealth();
+    const status = await checkBackendHealth(true);
     onRefreshBackendStatus();
     setTesting(false);
     if (status.connected) {
@@ -57,16 +59,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg p-6 space-y-5 text-xs text-slate-700">
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
+      <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-5 text-xs text-slate-700">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <Server className="w-4 h-4 text-cyan-600" />
-            <h3 className="text-sm font-semibold text-slate-900">
-              Backend Integration &amp; Research Environment Settings
+          <div className="flex items-center gap-2 min-w-0">
+            <Server className="w-4 h-4 text-cyan-600 shrink-0" />
+            <h3 className="text-sm font-semibold text-slate-900 truncate">
+              Backend Integration &amp; Research Settings
             </h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -76,24 +78,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <label className="font-semibold text-slate-800 block">
             Python Backend REST API Base URL
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
-              type="text"
-              readOnly
-              value={API_BASE_URL}
+              type="url"
+              value={apiUrlInput}
+              onChange={(e) => setApiUrlInput(e.target.value)}
+              placeholder="https://your-backend.onrender.com"
               className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-mono text-[11px] text-slate-800"
             />
             <button
               onClick={handleTestPing}
               disabled={testing}
-              className="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-medium transition-colors flex items-center gap-1.5 shrink-0"
+              className="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-1.5 shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${testing ? 'animate-spin' : ''}`} />
               Test Ping
             </button>
           </div>
           <p className="text-[11px] text-slate-500">
-            Configured via <code className="font-mono text-slate-700">VITE_API_BASE_URL</code> in environment variables.
+            Defaults to standalone Demo Data when no public backend is configured via <code className="font-mono text-slate-700">VITE_API_BASE_URL</code> or above.
           </p>
           {testResult && (
             <div

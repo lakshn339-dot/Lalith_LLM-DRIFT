@@ -22,9 +22,41 @@ import {
   CHANGE_POINT_ANALYSIS,
 } from '../data/mockData';
 
-// Centralized API configuration from environment or default
-export const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string) || 'http://localhost:8000';
+// Centralized API configuration from environment, localStorage override, or default
+const DEFAULT_LOCAL_API_URL = 'http://localhost:8000';
+const ENV_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() || '';
+const STORAGE_API_KEY = 'llm_drift_api_base_url';
+
+export function getApiBaseUrl(): string {
+  if (typeof window !== 'undefined') {
+    const saved = window.localStorage.getItem(STORAGE_API_KEY)?.trim();
+    if (saved) return saved.replace(/\/+$/, '');
+  }
+  if (ENV_API_BASE_URL) return ENV_API_BASE_URL.replace(/\/+$/, '');
+  return DEFAULT_LOCAL_API_URL;
+}
+
+export function setCustomApiBaseUrl(url: string): void {
+  if (typeof window === 'undefined') return;
+  const trimmed = url.trim().replace(/\/+$/, '');
+  if (!trimmed || trimmed === DEFAULT_LOCAL_API_URL) {
+    window.localStorage.removeItem(STORAGE_API_KEY);
+  } else {
+    window.localStorage.setItem(STORAGE_API_KEY, trimmed);
+  }
+}
+
+export function hasConfiguredRemoteBackend(): boolean {
+  if (ENV_API_BASE_URL) return true;
+  if (typeof window !== 'undefined') {
+    if (window.localStorage.getItem(STORAGE_API_KEY)?.trim()) return true;
+    const host = window.location.hostname;
+    return host === 'localhost' || host === '127.0.0.1';
+  }
+  return false;
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 let mockFallbackEnabled = true;
 
@@ -49,7 +81,16 @@ async function fetchWithFallback<T>(
   options?: RequestInit,
   mockDataGenerator?: () => T
 ): Promise<ApiResponse<T>> {
-  const url = `${API_BASE_URL}${endpoint}`;
+  const baseUrl = getApiBaseUrl();
+  const url = `${baseUrl}${endpoint}`;
+  if (!hasConfiguredRemoteBackend() && mockFallbackEnabled && mockDataGenerator) {
+    return {
+      data: mockDataGenerator(),
+      isMock: true,
+      status: 200,
+      message: 'Standalone public mode — loaded illustrative research demo data',
+    };
+  }
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2500);
@@ -93,12 +134,22 @@ async function fetchWithFallback<T>(
 // Required API Methods
 // -------------------------------------------------------------
 
-export async function checkBackendHealth(): Promise<BackendStatus> {
+export async function checkBackendHealth(forceProbe = false): Promise<BackendStatus> {
+  const baseUrl = getApiBaseUrl();
+  if (!forceProbe && !hasConfiguredRemoteBackend()) {
+    return {
+      connected: false,
+      isMockMode: true,
+      apiUrl: baseUrl,
+      latencyMs: 0,
+      version: 'Demo / Standalone',
+    };
+  }
   const start = performance.now();
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 1200);
-    const res = await fetch(`${API_BASE_URL}/health`, { signal: controller.signal });
+    const res = await fetch(`${baseUrl}/health`, { signal: controller.signal });
     clearTimeout(timeoutId);
     const elapsed = Math.round(performance.now() - start);
 
@@ -106,19 +157,19 @@ export async function checkBackendHealth(): Promise<BackendStatus> {
       return {
         connected: true,
         isMockMode: false,
-        apiUrl: API_BASE_URL,
+        apiUrl: baseUrl,
         latencyMs: elapsed,
         version: 'v1.4.2-py',
       };
     }
   } catch {
-    // Expected when running in frontend sandbox without python service running on 8000
+    // Expected when running in standalone/public mode without python service reachable
   }
 
   return {
     connected: false,
     isMockMode: true,
-    apiUrl: API_BASE_URL,
+    apiUrl: baseUrl,
     latencyMs: 0,
     version: 'Demo / Illustrative',
   };

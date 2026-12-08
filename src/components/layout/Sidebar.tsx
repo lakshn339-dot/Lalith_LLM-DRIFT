@@ -20,7 +20,7 @@ import {
   Activity,
   Server,
   Layers,
-  Sparkles,
+  X,
 } from 'lucide-react';
 import { PageId } from '../../types';
 
@@ -31,6 +31,8 @@ interface SidebarProps {
   isMockMode: boolean;
   onToggleMockMode: () => void;
   activeExperimentName: string;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 interface NavItem {
@@ -52,6 +54,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isMockMode,
   onToggleMockMode,
   activeExperimentName,
+  isOpen = false,
+  onClose,
 }) => {
   const navGroups: NavGroup[] = [
     {
@@ -94,21 +98,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   return (
-    <aside className="w-64 bg-slate-900 text-slate-200 flex flex-col h-screen shrink-0 border-r border-slate-800 select-none">
-      {/* Brand Header */}
-      <div className="p-4 border-b border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-cyan-600/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 font-semibold shadow-inner">
-            <Activity className="w-5 h-5 text-cyan-400" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold text-white tracking-tight flex items-center gap-1.5">
-              <span>LLM Drift Attribution</span>
+    <>
+      {/* Mobile / Tablet Drawer Backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`no-print fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-200 flex flex-col h-dvh shrink-0 border-r border-slate-800 select-none transform transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        {/* Brand Header */}
+        <div className="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-cyan-600/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 font-semibold shadow-inner shrink-0">
+              <Activity className="w-5 h-5 text-cyan-400" />
             </div>
-            <p className="text-[11px] text-slate-400 font-normal">Subgroup-Aware Framework</p>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-white tracking-tight flex items-center gap-1.5 truncate">
+                <span className="truncate">LLM Drift Attribution</span>
+              </div>
+              <p className="text-[11px] text-slate-400 font-normal truncate">Subgroup-Aware Framework</p>
+            </div>
           </div>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close navigation menu"
+              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
-      </div>
 
       {/* Nav Link List */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 scrollbar-thin scrollbar-thumb-slate-800">
@@ -124,8 +152,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 return (
                   <button
                     key={item.id}
-                    onClick={() => onSelectPage(item.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                    onClick={() => {
+                      onSelectPage(item.id);
+                      onClose?.();
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 lg:py-2 rounded-lg text-xs font-medium transition-colors ${
                       isActive
                         ? 'bg-cyan-500/15 text-cyan-300 font-semibold shadow-xs'
                         : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
@@ -202,6 +233,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </p>
         </div>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 };

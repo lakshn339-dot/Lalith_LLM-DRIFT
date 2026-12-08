@@ -57,6 +57,7 @@ export default function App() {
     version: 'Demo Mode',
   });
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   // Initial health probe
@@ -93,8 +94,8 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-screen bg-slate-100 font-sans text-slate-900 overflow-hidden">
-      {/* Persistent Left Sidebar */}
+    <div className="flex flex-col lg:flex-row min-h-dvh lg:h-dvh bg-slate-100 font-sans text-slate-900 lg:overflow-hidden">
+      {/* Persistent Desktop Sidebar / Slide-over Mobile Drawer */}
       <Sidebar
         currentPage={currentPage}
         onSelectPage={setCurrentPage}
@@ -102,10 +103,12 @@ export default function App() {
         isMockMode={isMockMode}
         onToggleMockMode={handleToggleMockMode}
         activeExperimentName={currentExperiment.name}
+        isOpen={isMobileSidebarOpen}
+        onClose={() => setIsMobileSidebarOpen(false)}
       />
 
       {/* Main Viewport Stage */}
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 lg:h-dvh lg:overflow-hidden">
         {/* Top Header */}
         <Header
           currentExperiment={currentExperiment}
@@ -113,10 +116,11 @@ export default function App() {
           isMockMode={isMockMode}
           onToggleMockMode={handleToggleMockMode}
           onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
         />
 
         {/* Scrollable Content Workspace */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8 scrollbar-thin scrollbar-thumb-slate-200">
+        <main className="flex-1 overflow-y-auto p-3.5 sm:p-6 md:p-8 scrollbar-thin scrollbar-thumb-slate-200">
           <div className="max-w-7xl mx-auto pb-12">
             {isLoading ? (
               <LoadingState />

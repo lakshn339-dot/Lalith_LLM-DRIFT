@@ -231,7 +231,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
                 Longitudinal Behavioral Drift Across Evaluation Rounds
               </h3>
@@ -244,7 +244,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
             <div className="flex items-center gap-1.5 text-slate-600">
               <span className="w-3 h-0.5 bg-slate-400 inline-block" />
               <span>Baseline (R1–R5)</span>
@@ -261,7 +261,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         {/* Chart Stage */}
-        <div className="h-80 w-full pt-4">
+        <div className="h-72 sm:h-80 w-full pt-4">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={roundEvaluations}
@@ -435,7 +435,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </ResponsiveContainer>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
           <span>
             Annotation: <strong>Detected Change Point at R6</strong> (Drift score: 0.15 → 0.48, Δ = +220%).
           </span>
@@ -453,7 +453,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         {/* LEFT: Multi-line Drift Dimensions Chart */}
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900">
                   Multidimensional Drift Dynamics
@@ -576,7 +576,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         {/* RIGHT: Subgroup Attribution Ranking Table */}
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900">
                   Subgroup Attribution Ranking

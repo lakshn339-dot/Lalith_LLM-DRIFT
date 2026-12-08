@@ -151,7 +151,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
       </div>
 
       {/* Camera-ready Paper Report Container (styled like an academic technical report) */}
-      <div className="bg-white rounded-xl p-8 border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-6 print:border-none print:shadow-none print:p-0">
+      <div className="bg-white rounded-xl p-4 sm:p-8 border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-6 print:border-none print:shadow-none print:p-0">
         {/* Report Header / Title */}
         <div className="border-b border-slate-200 pb-5 text-center">
           <span className="text-[11px] font-mono uppercase tracking-widest text-slate-400 font-semibold block mb-1">

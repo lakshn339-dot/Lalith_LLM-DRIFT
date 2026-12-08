@@ -8,11 +8,9 @@ import {
   Search,
   Bell,
   Settings,
-  Info,
-  Server,
   AlertTriangle,
   X,
-  ExternalLink,
+  Menu,
 } from 'lucide-react';
 import { Experiment } from '../../types';
 
@@ -22,6 +20,7 @@ interface HeaderProps {
   isMockMode: boolean;
   onToggleMockMode: () => void;
   onOpenSettings: () => void;
+  onOpenMobileMenu: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -30,46 +29,59 @@ export const Header: React.FC<HeaderProps> = ({
   isMockMode,
   onToggleMockMode,
   onOpenSettings,
+  onOpenMobileMenu,
 }) => {
   const [showNotification, setShowNotification] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-xs">
+    <header className="no-print bg-white border-b border-slate-200 sticky top-0 z-20 shadow-xs">
       {/* Top Banner for Research Integrity / Demo Mode */}
       {isMockMode && (
-        <div className="bg-amber-50 border-b border-amber-200/80 px-4 py-1.5 flex items-center justify-between text-xs text-amber-900">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950 text-[10px] tracking-wide uppercase">
+        <div className="bg-amber-50 border-b border-amber-200/80 px-3.5 sm:px-6 py-1.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 text-xs text-amber-900">
+          <div className="flex items-start sm:items-center gap-2 min-w-0">
+            <span className="font-semibold px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950 text-[10px] tracking-wide uppercase shrink-0">
               DEMO DATA
             </span>
-            <span className="text-[11px] text-amber-800">
-              Illustrative experimental results for research demonstration. Simulated evaluation values represent expected drift dynamics.
+            <span className="text-[11px] text-amber-800 leading-snug">
+              Illustrative experimental results for standalone research demonstration.
             </span>
           </div>
           <button
-            onClick={onToggleMockMode}
-            className="text-[11px] text-amber-900 font-medium underline hover:text-amber-700 flex items-center gap-1 cursor-pointer"
+            onClick={onOpenSettings}
+            className="text-[11px] text-amber-900 font-medium underline hover:text-amber-700 flex items-center gap-1 cursor-pointer shrink-0 self-start sm:self-auto"
           >
-            Connect to Python Backend ({import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'})
+            Backend Settings
           </button>
         </div>
       )}
 
       {/* Main Header Row */}
-      <div className="px-6 py-3 flex items-center justify-between gap-4">
-        {/* Left: Experiment Context */}
-        <div className="flex items-center gap-4 flex-wrap">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-semibold text-slate-900">
+      <div className="px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+        {/* Left: Mobile Menu Trigger + Experiment Context */}
+        <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label="Open navigation menu"
+            className="lg:hidden p-1.5 -ml-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors shrink-0"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <h1 className="text-sm font-semibold text-slate-900 shrink-0">
                 LLM Drift Attribution
               </h1>
-              <span className="text-slate-300">/</span>
-              <span className="text-xs text-slate-600 font-medium">
+              <span className="text-slate-300 hidden sm:inline">/</span>
+              <span className="text-xs text-slate-600 font-medium truncate hidden sm:inline">
                 {currentExperiment.name}
               </span>
             </div>
+            <p className="text-[11px] text-slate-500 truncate sm:hidden">
+              {currentExperiment.name}
+            </p>
           </div>
 
           <div className="hidden lg:flex items-center gap-3 text-xs border-l border-slate-200 pl-4">
@@ -123,7 +135,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {showNotification && (
-              <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-lg border border-slate-200 p-3 z-30 text-xs">
+              <div className="absolute right-0 mt-2 w-[calc(100vw-1.75rem)] max-w-80 bg-white rounded-xl shadow-lg border border-slate-200 p-3 z-30 text-xs">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-2">
                   <span className="font-semibold text-slate-850">Statistical Change Alerts</span>
                   <button
