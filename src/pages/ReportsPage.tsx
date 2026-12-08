@@ -190,7 +190,8 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
           <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono border-b border-slate-100 pb-1">
             2. Empirical Drift Attribution Findings
           </h2>
-          <table className="w-full text-left text-xs border border-slate-200">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border border-slate-200">
             <thead className="bg-slate-50 text-slate-600 font-semibold text-[11px]">
               <tr className="border-b border-slate-200">
                 <th className="p-2 border-r border-slate-200">Dimension / Diagnostic Axis</th>
@@ -230,7 +231,8 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
                 <td className="p-2">Scientific citations and temporal entities degraded</td>
               </tr>
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
 
         {/* Section 3: Subgroup Attribution */}
@@ -265,7 +267,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
 
         {/* LaTeX Snippet Box */}
         <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-2 text-xs no-print">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold text-slate-800 flex items-center gap-1.5">
               <FileCode className="w-4 h-4 text-cyan-600" />
               IEEE LaTeX Figure Environment Code
